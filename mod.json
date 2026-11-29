@@ -11,6 +11,12 @@
 	"version": "v1.1.0",
 	"developer": "FireDev",
 	"description": "Adds a big clickable \"Fire in the hole!\" image above the daily chest with a click counter, plus a Shop with upgrades and an auto clicker.",
+	"resources": {
+		"sprites": [
+			"resources/fire-in-the-hole.png",
+			"resources/shop-button.png"
+		]
+	},
 	"settings": {
 		"play-sound": {
 			"type": "bool",
