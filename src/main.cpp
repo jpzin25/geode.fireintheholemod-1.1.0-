@@ -272,21 +272,21 @@ class $modify(FireMenuLayer, MenuLayer) {
 			pos = CCPoint{ local.x, local.y + chest->getContentSize().height * 0.5f + 55.f };
 		}
 
-		pos.x = std::clamp(pos.x, 50.f, winSize.width - 50.f);
+		pos.x = std::clamp(pos.x, 50.f, winSize.width - 75.f);
 		pos.y = std::clamp(pos.y, 60.f, winSize.height - 75.f);
 
 		// Big image button (resources/fire-in-the-hole.png), falls back to a text button.
 		CCNode* btnSpr = CCSprite::create("fire-in-the-hole.png"_spr);
 		if (btnSpr) {
-			btnSpr->setScale(.32f);
+			btnSpr->setScale(.50f);
 		} else {
 			auto fallback = ButtonSprite::create("Fire in the hole!", "bigFont.fnt", "GJ_button_06.png", .6f);
 			fallback->setScale(.7f);
 			btnSpr = fallback;
 		}
 		auto btn = CCMenuItemSpriteExtra::create(
-btnSpr, this, menu_selector(FireMenuLayer::onFireInTheHole)
-);
+			btnSpr, this, menu_selector(FireMenuLayer::onFireInTheHole)
+		);
 btn->setID("fire-in-the-hole-button"_spr);
 auto menu = CCMenu::create();
 menu->setID("fire-in-the-hole-menu"_spr);
@@ -311,11 +311,11 @@ if (nameNode && nameNode->getParent()) {
 auto local = posInLayer(this, nameNode);
 shopPos = CCPoint{ local.x, local.y + 50.f };
 }
-shopPos.x = std::clamp(shopPos.x, 40.f, winSize.width - 40.f);
-shopPos.y = std::clamp(shopPos.y, 40.f, winSize.height - 40.f);
+shopPos.x = std::clamp(shopPos.x, 40.f, winSize.width - 75.f);
+shopPos.y = std::clamp(shopPos.y, 40.f, winSize.height - 75.f);
 CCNode* shopSpr = CCSprite::create("shop-button.png"_spr);
 if (shopSpr) {
-shopSpr->setScale(.38f);
+shopSpr->setScale(.45f);
 } else {
 auto fallback = ButtonSprite::create("Shop", "bigFont.fnt", "GJ_button_01.png", .6f);
 fallback->setScale(.8f);
@@ -346,7 +346,7 @@ CCScaleTo::create(.10f, .8f),
 nullptr
 ));
 }
-if (Mod::get()->getSettingValue<bool>("play-sound")) {
+if (Mod::get()->getSettingValue("play-sound")) {
 FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
 }
 }
@@ -357,4 +357,3 @@ popup->m_scene = this;
 popup->show();
 }
 }
-};
