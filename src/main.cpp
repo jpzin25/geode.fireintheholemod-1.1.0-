@@ -346,7 +346,7 @@ CCScaleTo::create(.10f, .8f),
 nullptr
 ));
 }
-if (Mod::get()->getSettingValue("play-sound")) {
+if (Mod::get()->getSettingValue<bool>("play-sound")) {
 FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
 }
 }
