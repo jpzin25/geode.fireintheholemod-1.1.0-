@@ -9,7 +9,7 @@
 	"id": "firedev.fire-in-the-hole",
 	"name": "Fire in the Hole",
 	"version": "v1.1.0",
-	"developer": "FireDev",
+	"developer": "Jpzindopagodin",
 	"description": "Adds a big clickable \"Fire in the hole!\" image above the daily chest with a click counter, plus a Shop with upgrades and an auto clicker.",
 	"resources": {
 		"sprites": [
