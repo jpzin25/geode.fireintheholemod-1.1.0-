@@ -333,27 +333,31 @@ shopBtn->setPosition(CCPoint{ 0.f, 0.f });
 this->addChild(shopMenu, 100);
 return true;
 }
-void onFireInTheHole(CCObject*) {
-fire::setCount(fire::getCount() + 1);
-if (m_fields->m_counterLabel) {
-auto label = m_fields->m_counterLabel;
-label->setString(fire::formatNumber(fire::getCount()).c_str());
-label->stopAllActions();
-label->setScale(.8f);
-label->runAction(CCSequence::create(
-CCScaleTo::create(.05f, 1.05f),
-CCScaleTo::create(.10f, .8f),
-nullptr
-));
-}
-if (Mod::get()->getSettingValue("play-sound")) {
-FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
-}
-}
-void onOpenShop(CCObject*) {
-if (auto popup = ShopPopup::create()) {
-// MenuLayer::init runs before the scene switch, so make sure it shows on this scene.
-popup->m_scene = this;
-popup->show();
-}
-}
+	void onFireInTheHole(CCObject*) {
+		fire::setCount(fire::getCount() + 1);
+
+		if (m_fields->m_counterLabel) {
+			auto label = m_fields->m_counterLabel;
+			label->setString(fire::formatNumber(fire::getCount()).c_str());
+			label->stopAllActions();
+			label->setScale(.8f);
+			label->runAction(CCSequence::create(
+				CCScaleTo::create(.05f, 1.05f),
+				CCScaleTo::create(.10f, .8f),
+				nullptr
+			));
+		}
+
+		if (Mod::get()->getSettingValue<bool>("play-sound")) {
+			FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+		}
+	}
+
+	void onOpenShop(CCObject*) {
+		if (auto popup = ShopPopup::create()) {
+			// MenuLayer::init runs before the scene switch, so make sure it shows on this scene.
+			popup->m_scene = this;
+			popup->show();
+		}
+	}
+};
