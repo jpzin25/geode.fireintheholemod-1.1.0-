@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/ui/Popup.hpp>
+#include <algorithm>
 
 using namespace geode::prelude;
 
@@ -116,7 +117,7 @@ protected:
 	ButtonSprite* m_autoBtn = nullptr;
 	float m_timer = 0.f;
 
-	CCLabelBMFont* addLabel(char const* text, char const* font, float scale, CCPoint offset, CCPoint anchor = { .5f, .5f }) {
+	CCLabelBMFont* addLabel(char const* text, char const* font, float scale, CCPoint offset, CCPoint anchor = CCPoint{ .5f, .5f }) {
 		auto label = CCLabelBMFont::create(text, font);
 		label->setScale(scale);
 		label->setAnchorPoint(anchor);
@@ -127,35 +128,35 @@ protected:
 	void addRowBackground(CCPoint offset) {
 		auto bg = CCLayerColor::create({ 0, 0, 0, 90 }, 330.f, 52.f);
 		bg->ignoreAnchorPointForPosition(false);
-		bg->setAnchorPoint({ .5f, .5f });
+		bg->setAnchorPoint(CCPoint{ .5f, .5f });
 		m_mainLayer->addChildAtPosition(bg, Anchor::Center, offset);
 	}
 
-	bool init() {
+	bool init() override {
 		if (!Popup::init(360.f, 240.f)) return false;
 
-		addLabel("Shop", "goldFont.fnt", .9f, { 0.f, 98.f });
-		m_clicksLabel = addLabel("", "bigFont.fnt", .6f, { 0.f, 68.f });
+		addLabel("Shop", "goldFont.fnt", .9f, CCPoint{ 0.f, 98.f });
+		m_clicksLabel = addLabel("", "bigFont.fnt", .6f, CCPoint{ 0.f, 68.f });
 
 		// Turbo row
-		addRowBackground({ 0.f, 20.f });
-		m_turboTitle = addLabel("", "goldFont.fnt", .6f, { -155.f, 30.f }, { 0.f, .5f });
-		m_turboDesc = addLabel("", "chatFont.fnt", .6f, { -155.f, 10.f }, { 0.f, .5f });
+		addRowBackground(CCPoint{ 0.f, 20.f });
+		m_turboTitle = addLabel("", "goldFont.fnt", .6f, CCPoint{ -155.f, 30.f }, CCPoint{ 0.f, .5f });
+		m_turboDesc = addLabel("", "chatFont.fnt", .6f, CCPoint{ -155.f, 10.f }, CCPoint{ 0.f, .5f });
 		m_turboBtn = ButtonSprite::create("Buy", "bigFont.fnt", "GJ_button_01.png", .8f);
 		m_turboBtn->setScale(.7f);
 		auto turboItem = CCMenuItemSpriteExtra::create(m_turboBtn, this, menu_selector(ShopPopup::onBuyTurbo));
-		m_buttonMenu->addChildAtPosition(turboItem, Anchor::Center, { 115.f, 20.f });
+		m_buttonMenu->addChildAtPosition(turboItem, Anchor::Center, CCPoint{ 115.f, 20.f });
 
 		// Auto clicker row
-		addRowBackground({ 0.f, -45.f });
-		m_autoTitle = addLabel("", "goldFont.fnt", .6f, { -155.f, -35.f }, { 0.f, .5f });
-		m_autoDesc = addLabel("", "chatFont.fnt", .6f, { -155.f, -55.f }, { 0.f, .5f });
+		addRowBackground(CCPoint{ 0.f, -45.f });
+		m_autoTitle = addLabel("", "goldFont.fnt", .6f, CCPoint{ -155.f, -35.f }, CCPoint{ 0.f, .5f });
+		m_autoDesc = addLabel("", "chatFont.fnt", .6f, CCPoint{ -155.f, -55.f }, CCPoint{ 0.f, .5f });
 		m_autoBtn = ButtonSprite::create("Buy", "bigFont.fnt", "GJ_button_01.png", .8f);
 		m_autoBtn->setScale(.7f);
 		auto autoItem = CCMenuItemSpriteExtra::create(m_autoBtn, this, menu_selector(ShopPopup::onBuyAuto));
-		m_buttonMenu->addChildAtPosition(autoItem, Anchor::Center, { 115.f, -45.f });
+		m_buttonMenu->addChildAtPosition(autoItem, Anchor::Center, CCPoint{ 115.f, -45.f });
 
-		m_cpsLabel = addLabel("", "chatFont.fnt", .8f, { 0.f, -97.f });
+		m_cpsLabel = addLabel("", "chatFont.fnt", .8f, CCPoint{ 0.f, -97.f });
 
 		this->refresh();
 		this->scheduleUpdate();
@@ -258,7 +259,7 @@ class $modify(FireMenuLayer, MenuLayer) {
 		auto winSize = CCDirector::get()->getWinSize();
 
 		// ---------------- Fire in the hole (above the daily chest) ----------------
-		CCPoint pos = { winSize.width - 60.f, winSize.height - 120.f };
+		CCPoint pos = CCPoint{ winSize.width - 60.f, winSize.height - 120.f };
 
 		CCNode* chest = nullptr;
 		if (auto rightMenu = this->getChildByID("right-side-menu")) {
@@ -268,7 +269,7 @@ class $modify(FireMenuLayer, MenuLayer) {
 
 		if (chest && chest->getParent()) {
 			auto local = posInLayer(this, chest);
-			pos = { local.x, local.y + chest->getContentSize().height * 0.5f + 55.f };
+			pos = CCPoint{ local.x, local.y + chest->getContentSize().height * 0.5f + 55.f };
 		}
 
 		pos.x = std::clamp(pos.x, 50.f, winSize.width - 50.f);
@@ -277,94 +278,83 @@ class $modify(FireMenuLayer, MenuLayer) {
 		// Big image button (resources/fire-in-the-hole.png), falls back to a text button.
 		CCNode* btnSpr = CCSprite::create("fire-in-the-hole.png"_spr);
 		if (btnSpr) {
-			btnSpr->setScale(.22f);
+			btnSpr->setScale(.32f);
 		} else {
 			auto fallback = ButtonSprite::create("Fire in the hole!", "bigFont.fnt", "GJ_button_06.png", .6f);
 			fallback->setScale(.7f);
 			btnSpr = fallback;
 		}
 		auto btn = CCMenuItemSpriteExtra::create(
-			btnSpr, this, menu_selector(FireMenuLayer::onFireInTheHole)
-		);
-		btn->setID("fire-in-the-hole-button"_spr);
-
-		auto menu = CCMenu::create();
-		menu->setID("fire-in-the-hole-menu"_spr);
-		menu->setPosition(pos);
-		menu->addChild(btn);
-		btn->setPosition({ 0.f, 0.f });
-		this->addChild(menu, 100);
-
-		// Counter above the image
-		auto label = CCLabelBMFont::create(fire::formatNumber(fire::getCount()).c_str(), "goldFont.fnt");
-		label->setScale(.8f);
-		label->setPosition({ pos.x, pos.y + btnSpr->getScaledContentSize().height * 0.5f + 12.f });
-		label->setID("fire-in-the-hole-counter"_spr);
-		this->addChild(label, 100);
-		m_fields->m_counterLabel = label;
-
-		// Passive income + counter refresh
-		this->addChild(FireTicker::create(label));
-
-		// ---------------- Shop button (above the player's account) ----------------
-		CCPoint shopPos = { 45.f, 150.f };
-		CCNode* nameNode = this->getChildByIDRecursive("player-username");
-		if (!nameNode) nameNode = this->getChildByIDRecursive("profile-button");
-		if (nameNode && nameNode->getParent()) {
-			auto local = posInLayer(this, nameNode);
-			shopPos = { local.x, local.y + 50.f };
-		}
-		shopPos.x = std::clamp(shopPos.x, 40.f, winSize.width - 40.f);
-		shopPos.y = std::clamp(shopPos.y, 40.f, winSize.height - 40.f);
-
-		CCNode* shopSpr = CCSprite::create("shop-button.png"_spr);
-		if (shopSpr) {
-			shopSpr->setScale(.38f);
-		} else {
-			auto fallback = ButtonSprite::create("Shop", "bigFont.fnt", "GJ_button_01.png", .6f);
-			fallback->setScale(.8f);
-			shopSpr = fallback;
-		}
-		auto shopBtn = CCMenuItemSpriteExtra::create(
-			shopSpr, this, menu_selector(FireMenuLayer::onOpenShop)
-		);
-		shopBtn->setID("shop-button"_spr);
-
-		auto shopMenu = CCMenu::create();
-		shopMenu->setID("shop-menu"_spr);
-		shopMenu->setPosition(shopPos);
-		shopMenu->addChild(shopBtn);
-		shopBtn->setPosition({ 0.f, 0.f });
-		this->addChild(shopMenu, 100);
-
-		return true;
-	}
-
-	void onFireInTheHole(CCObject*) {
-		fire::setCount(fire::getCount() + 1);
-
-		if (m_fields->m_counterLabel) {
-			auto label = m_fields->m_counterLabel;
-			label->setString(fire::formatNumber(fire::getCount()).c_str());
-			label->stopAllActions();
-			label->setScale(.8f);
-			label->runAction(CCSequence::create(
-				CCScaleTo::create(.05f, 1.05f),
-				CCScaleTo::create(.10f, .8f),
-				nullptr
-			));
-		}
-
-		if (Mod::get()->getSettingValue<bool>("play-sound")) {
-			FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
-		}
-	}
-
-	void onOpenShop(CCObject*) {
-		if (auto popup = ShopPopup::create()) {
-			// MenuLayer::init runs before the scene switch, so make sure it shows on this scene.
-			popup->m_scene = this;
-			popup->show();
-		}
-	}
+btnSpr, this, menu_selector(FireMenuLayer::onFireInTheHole)
+);
+btn->setID("fire-in-the-hole-button"_spr);
+auto menu = CCMenu::create();
+menu->setID("fire-in-the-hole-menu"_spr);
+menu->setPosition(pos);
+menu->addChild(btn);
+btn->setPosition(CCPoint{ 0.f, 0.f });
+this->addChild(menu, 100);
+// Counter above the image
+auto label = CCLabelBMFont::create(fire::formatNumber(fire::getCount()).c_str(), "goldFont.fnt");
+label->setScale(.8f);
+label->setPosition(CCPoint{ pos.x, pos.y + btnSpr->getScaledContentSize().height * 0.5f + 12.f });
+label->setID("fire-in-the-hole-counter"_spr);
+this->addChild(label, 100);
+m_fields->m_counterLabel = label;
+// Passive income + counter refresh
+this->addChild(FireTicker::create(label));
+// ---------------- Shop button (above the player's account) ----------------
+CCPoint shopPos = CCPoint{ 45.f, 150.f };
+CCNode* nameNode = this->getChildByIDRecursive("player-username");
+if (!nameNode) nameNode = this->getChildByIDRecursive("profile-button");
+if (nameNode && nameNode->getParent()) {
+auto local = posInLayer(this, nameNode);
+shopPos = CCPoint{ local.x, local.y + 50.f };
+}
+shopPos.x = std::clamp(shopPos.x, 40.f, winSize.width - 40.f);
+shopPos.y = std::clamp(shopPos.y, 40.f, winSize.height - 40.f);
+CCNode* shopSpr = CCSprite::create("shop-button.png"_spr);
+if (shopSpr) {
+shopSpr->setScale(.38f);
+} else {
+auto fallback = ButtonSprite::create("Shop", "bigFont.fnt", "GJ_button_01.png", .6f);
+fallback->setScale(.8f);
+shopSpr = fallback;
+}
+auto shopBtn = CCMenuItemSpriteExtra::create(
+shopSpr, this, menu_selector(FireMenuLayer::onOpenShop)
+);
+shopBtn->setID("shop-button"_spr);
+auto shopMenu = CCMenu::create();
+shopMenu->setID("shop-menu"_spr);
+shopMenu->setPosition(shopPos);
+shopMenu->addChild(shopBtn);
+shopBtn->setPosition(CCPoint{ 0.f, 0.f });
+this->addChild(shopMenu, 100);
+return true;
+}
+void onFireInTheHole(CCObject*) {
+fire::setCount(fire::getCount() + 1);
+if (m_fields->m_counterLabel) {
+auto label = m_fields->m_counterLabel;
+label->setString(fire::formatNumber(fire::getCount()).c_str());
+label->stopAllActions();
+label->setScale(.8f);
+label->runAction(CCSequence::create(
+CCScaleTo::create(.05f, 1.05f),
+CCScaleTo::create(.10f, .8f),
+nullptr
+));
+}
+if (Mod::get()->getSettingValue("play-sound")) {
+FMODAudioEngine::sharedEngine()->playEffect("explode_11.ogg");
+}
+}
+void onOpenShop(CCObject*) {
+if (auto popup = ShopPopup::create()) {
+// MenuLayer::init runs before the scene switch, so make sure it shows on this scene.
+popup->m_scene = this;
+popup->show();
+}
+}
 };
